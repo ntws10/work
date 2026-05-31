@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tizimga kirish</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background-color: #0b0813;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .bg-blur {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #6b21a8 0%, #a855f7 100%);
+            border-radius: 50%;
+            filter: blur(140px);
+            opacity: 0.25;
+            z-index: 0;
+            top: -10%;
+            animation: float 8s ease-in-out infinite alternate;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            100% { transform: translateY(30px) scale(1.1); }
+        }
+
+        .form-container {
+            background: rgba(18, 14, 34, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            padding: 3rem 2.5rem;
+            border-radius: 24px;
+            border: 1px solid rgba(49, 37, 92, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            width: 100%;
+            max-width: 420px;
+            margin: 20px;
+            z-index: 1;
+            transition: transform 0.3s ease;
+        }
+        .form-container:hover { transform: translateY(-2px); }
+
+        .brand-header { text-align: center; margin-bottom: 2.5rem; }
+        .brand-logo {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(135deg, #6b21a8, #a855f7);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            color: white;
+            box-shadow: 0 8px 20px rgba(168, 85, 247, 0.4);
+        }
+        .brand-header h2 { color: #ffffff; font-size: 1.75rem; font-weight: 800; letter-spacing: -0.5px; }
+        .brand-header p { color: #94a3b8; font-size: 0.9rem; margin-top: 0.4rem; }
+
+        .error-alert {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #f87171;
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group { margin-bottom: 1.25rem; }
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #94a3b8;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .input-wrapper { position: relative; display: flex; align-items: center; }
+        .input-wrapper .icon-left {
+            position: absolute;
+            left: 1rem;
+            color: #64748b;
+            pointer-events: none;
+            z-index: 2;
+            transition: color 0.2s;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 0.875rem 1rem 0.875rem 2.75rem;
+            border: 1.5px solid #231b3d;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #ffffff;
+            background-color: #1a1433;
+            transition: all 0.25s ease;
+            outline: none;
+        }
+        .input-group input:focus { border-color: #a855f7; box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.15); }
+        .input-group input:focus ~ .icon-left { color: #c084fc; }
+
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            cursor: pointer;
+            color: #64748b;
+            background: none;
+            border: none;
+            display: flex;
+            align-items: center;
+            z-index: 2;
+            transition: color 0.2s;
+        }
+        .toggle-password:hover { color: #c084fc; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 0.95rem;
+            background: #a855f7;
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .submit-btn:hover {
+            background: #9333ea;
+            box-shadow: 0 8px 24px rgba(168, 85, 247, 0.55);
+            transform: translateY(-2px);
+        }
+        .submit-btn:active { transform: translateY(0); }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 1.75rem;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        .footer-link a { color: #c084fc; text-decoration: none; font-weight: 700; }
+        .footer-link a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-blur"></div>
+
+    <div class="form-container">
+        <div class="brand-header">
+            <div class="brand-logo">
+                <i data-lucide="lock" style="width: 24px; height: 24px;"></i>
+            </div>
+            <h2>Xush kelibsiz!</h2>
+            <p>Tizimga kirish uchun ma'lumotlarni kiriting</p>
+        </div>
+
+        {% if error %}
+        <div class="error-alert">
+            <i data-lucide="alert-circle" style="width: 18px; height: 18px;"></i>
+            <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="input-group">
+                <label for="username">Foydalanuvchi nomi</label>
+                <div class="input-wrapper">
+                    <input type="text" id="username" name="username" placeholder="Usernameni kiriting" required autocomplete="username">
+                    <span class="icon-left"><i data-lucide="user" style="width: 18px; height: 18px;"></i></span>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Parol</label>
+                <div class="input-wrapper">
+                    <input type="password" id="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                    <span class="icon-left"><i data-lucide="key-round" style="width: 18px; height: 18px;"></i></span>
+                    <button type="button" class="toggle-password" id="togglePassword">
+                        <i data-lucide="eye" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">
+                <i data-lucide="log-in" style="width: 18px; height: 18px;"></i>
+                <span>Tizimga kirish</span>
+            </button>
+        </form>
+
+        <div class="footer-link">
+            Hisobingiz yo'qmi? <a href="/register/">Ro'yxatdan o'ting</a>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>
+        lucide.createIcons();
+        const passwordInput = document.getElementById('password');
+        const togglePasswordBtn = document.getElementById('togglePassword');
+        togglePasswordBtn.addEventListener('click', () => {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            togglePasswordBtn.innerHTML = isPassword
+                ? '<i data-lucide="eye-off" style="width: 18px; height: 18px;"></i>'
+                : '<i data-lucide="eye" style="width: 18px; height: 18px;"></i>';
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>

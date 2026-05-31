@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mening profilim</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: #0b0813; color: #f1f5f9; min-height: 100vh; display: flex; flex-direction: column; }
+
+        header { background-color: #120e22; border-bottom: 1px solid #231b3d; position: sticky; top: 0; z-index: 10; }
+        .nav-container { max-width: 1140px; margin: 0 auto; padding: 1.25rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.35rem; font-weight: 800; color: #c084fc; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: #c084fc;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background-color: rgba(168, 85, 247, 0.08);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 0.45rem 0.9rem;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+        .back-btn:hover {
+            color: #ffffff;
+            background-color: #a855f7;
+            border-color: #a855f7;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+            transform: translateY(-1px);
+        }
+
+        main { max-width: 800px; width: 100%; margin: 3rem auto; padding: 0 2rem; flex: 1; }
+
+        .profile-card {
+            background-color: #120e22;
+            border-radius: 24px;
+            padding: 2.5rem;
+            text-align: center;
+            border: 1px solid #231b3d;
+            margin-bottom: 3rem;
+        }
+        .big-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #6b21a8, #a855f7);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            margin: 0 auto 1rem;
+            text-transform: uppercase;
+        }
+        .profile-card h2 { font-size: 1.75rem; color: #ffffff; margin-bottom: 0.25rem; }
+        .profile-card p { color: #94a3b8; font-size: 0.95rem; }
+
+        .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; color: #ffffff; display: flex; align-items: center; gap: 0.6rem; }
+        .section-title i { color: #a855f7; }
+
+        .post-card { background-color: #120e22; border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem; border: 1px solid #231b3d; transition: 0.2s; }
+        .post-card:hover { border-color: #31255c; }
+        .post-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .post-date { font-size: 0.8rem; color: #64748b; display: flex; align-items: center; gap: 0.35rem; }
+        .post-date i { color: #64748b; }
+
+        .delete-post-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: #fca5a5;
+            background-color: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+        .delete-post-btn:hover {
+            background-color: #ef4444;
+            border-color: #ef4444;
+            color: #ffffff;
+        }
+
+        .post-card h3 { font-size: 1.3rem; color: #ffffff; margin-bottom: 0.5rem; }
+        .post-card p { color: #cbd5e1; font-size: 0.95rem; line-height: 1.5; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <i data-lucide="layout-dashboard" style="width: 20px; height: 20px;"></i>
+                <span>Blog</span>
+            </a>
+            <a href="/" class="back-btn">
+                <i data-lucide="arrow-left" style="width: 15px; height: 15px;"></i>
+                Orqaga
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="profile-card">
+            <div class="big-avatar">{{ request.user.username|slice:":1" }}</div>
+            <h2>@{{ request.user.username }}</h2>
+            <p>Tizim a'zosi • Jami maqolalari: {{ my_posts.count }} ta</p>
+        </div>
+
+        <div class="section-title">
+            <i data-lucide="file-text" style="width: 22px; height: 22px;"></i>
+            Mening postlarim
+        </div>
+
+        <div class="my-posts-list">
+            {% for post in my_posts %}
+            <div class="post-card">
+                <div class="post-header">
+                    <span class="post-date">
+                        <i data-lucide="calendar" style="width: 13px; height: 13px;"></i>
+                        {{ post.created_at|date:"d-M, Y" }}
+                    </span>
+                    <a href="{% url 'delete_post' post.id %}" class="delete-post-btn" onclick="return confirm('Ushbu postni o\'chirishni xohlaysizmi?')">
+                        <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                        O'chirish
+                    </a>
+                </div>
+                <h3>{{ post.title }}</h3>
+                <p>{{ post.body }}</p>
+            </div>
+            {% empty %}
+            <p style="text-align: center; color: #94a3b8; padding: 2rem;">Siz hozircha hech qanday post yaratmagansiz.</p>
+            {% endfor %}
+        </div>
+    </main>
+
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
