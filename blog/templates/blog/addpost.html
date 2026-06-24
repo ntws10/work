@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yangi post | Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+    <style>
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif;}
+        body{background:#0b0813;color:#f1f5f9;min-height:100vh;}
+
+        /* HEADER */
+        header{background:#120e22;border-bottom:1px solid #231b3d;position:sticky;top:0;z-index:100;}
+        .nav{max-width:720px;margin:0 auto;padding:0.9rem 1.5rem;display:flex;justify-content:space-between;align-items:center;}
+        .logo{font-size:1.2rem;font-weight:800;color:#c084fc;display:flex;align-items:center;gap:0.4rem;text-decoration:none;}
+        .back-btn{display:flex;align-items:center;gap:0.4rem;color:#94a3b8;text-decoration:none;
+            font-size:0.83rem;font-weight:600;padding:0.4rem 0.9rem;border-radius:9px;
+            border:1px solid #2a1f4e;transition:0.15s;}
+        .back-btn:hover{border-color:#a855f7;color:#c084fc;}
+
+        /* FORM WRAP */
+        .wrap{max-width:720px;margin:2rem auto;padding:0 1.5rem 4rem;}
+        .page-title{font-size:1.5rem;font-weight:800;color:#fff;margin-bottom:1.75rem;}
+
+        /* FIELD */
+        .field{margin-bottom:1.4rem;}
+        .field-label{font-size:0.8rem;font-weight:700;color:#94a3b8;text-transform:uppercase;
+            letter-spacing:0.06em;margin-bottom:0.5rem;display:block;}
+        .field-input{width:100%;background:#120e22;border:1px solid #2a1f4e;border-radius:12px;
+            color:#f1f5f9;font-size:0.95rem;padding:0.8rem 1rem;outline:none;
+            font-family:inherit;transition:0.15s;}
+        .field-input:focus{border-color:#a855f7;box-shadow:0 0 0 3px rgba(168,85,247,0.12);}
+        .field-input::placeholder{color:#4b5563;}
+        textarea.field-input{resize:vertical;min-height:130px;line-height:1.6;}
+
+        /* IMAGE UPLOAD */
+        .image-drop-zone{
+            border:2px dashed #2a1f4e;border-radius:14px;
+            padding:2rem;text-align:center;cursor:pointer;
+            transition:0.2s;background:#120e22;position:relative;
+        }
+        .image-drop-zone:hover,.image-drop-zone.drag-over{
+            border-color:#a855f7;background:rgba(168,85,247,0.05);
+        }
+        .drop-icon{font-size:2.2rem;margin-bottom:0.6rem;display:block;}
+        .drop-text{font-size:0.88rem;color:#64748b;}
+        .drop-text strong{color:#a855f7;cursor:pointer;}
+        .drop-formats{font-size:0.72rem;color:#4b5563;margin-top:0.35rem;}
+        #image-file-input{display:none;}
+
+        /* IMAGE PREVIEW AREA */
+        .image-preview-wrap{
+            display:none;
+            margin-top:1rem;
+            border-radius:12px;
+            overflow:hidden;
+            background:#0b0813;
+            border:1px solid #2a1f4e;
+        }
+        .image-preview-wrap.show{display:block;}
+        .preview-toolbar{
+            display:flex;align-items:center;gap:0.5rem;
+            padding:0.6rem 0.75rem;background:#120e22;
+            border-bottom:1px solid #2a1f4e;flex-wrap:wrap;
+        }
+        .toolbar-btn{
+            display:flex;align-items:center;gap:0.35rem;
+            background:#1a1433;border:1px solid #2a1f4e;
+            color:#94a3b8;border-radius:8px;padding:0.38rem 0.75rem;
+            font-size:0.78rem;font-weight:600;cursor:pointer;
+            transition:0.15s;font-family:inherit;white-space:nowrap;
+        }
+        .toolbar-btn:hover{border-color:#a855f7;color:#c084fc;}
+        .toolbar-btn.danger{color:#f87171;border-color:rgba(239,68,68,0.3);}
+        .toolbar-btn.danger:hover{background:rgba(239,68,68,0.1);}
+        .toolbar-sep{width:1px;height:20px;background:#2a1f4e;margin:0 0.2rem;}
+
+        /* Cropper container */
+        #cropper-container{
+            max-height:420px;
+            display:none;
+            background:#0b0813;
+        }
+        #cropper-container.show{display:block;}
+        #cropper-container img{max-width:100%;display:block;}
+
+        /* Simple preview (no crop mode) */
+        #simple-preview{display:none;}
+        #simple-preview.show{display:block;}
+        #simple-preview img{width:100%;max-height:420px;object-fit:contain;display:block;}
+
+        /* Cropped result */
+        #cropped-result{display:none;}
+        #cropped-result.show{display:block;}
+        #cropped-result img{width:100%;max-height:420px;object-fit:contain;display:block;}
+
+        /* Aspect ratio buttons */
+        .ratio-btns{display:flex;gap:0.35rem;margin-left:auto;}
+        .ratio-btn{
+            background:#1a1433;border:1px solid #2a1f4e;
+            color:#64748b;border-radius:6px;padding:0.3rem 0.6rem;
+            font-size:0.72rem;font-weight:700;cursor:pointer;transition:0.15s;font-family:inherit;
+        }
+        .ratio-btn:hover{border-color:#a855f7;color:#a855f7;}
+        .ratio-btn.active{border-color:#a855f7;color:#a855f7;background:rgba(168,85,247,0.12);}
+
+        /* Hidden canvas */
+        #crop-canvas{display:none;}
+
+        /* TAGS */
+        .tags-hint{font-size:0.75rem;color:#4b5563;margin-top:0.4rem;}
+        .tags-hint span{color:#a855f7;}
+
+        /* SUBMIT */
+        .submit-btn{
+            width:100%;padding:0.9rem;background:#a855f7;border:none;
+            color:#fff;font-size:1rem;font-weight:700;border-radius:12px;
+            cursor:pointer;transition:0.2s;font-family:inherit;margin-top:0.5rem;
+            display:flex;align-items:center;justify-content:center;gap:0.5rem;
+        }
+        .submit-btn:hover{background:#9333ea;}
+        .submit-btn:disabled{opacity:0.5;cursor:not-allowed;}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav">
+        <a href="/" class="logo">
+            <i data-lucide="layout-dashboard" style="width:20px;height:20px;"></i>
+            Blog
+        </a>
+        <a href="/" class="back-btn">
+            <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Orqaga
+        </a>
+    </div>
+</header>
+
+<div class="wrap">
+    <div class="page-title">Yangi post</div>
+
+    <form method="post" enctype="multipart/form-data" id="post-form">
+        {% csrf_token %}
+
+        <!-- Sarlavha -->
+        <div class="field">
+            <label class="field-label">Sarlavha</label>
+            <input type="text" name="title" class="field-input"
+                   placeholder="Post sarlavhasini yozing..." required autocomplete="off">
+        </div>
+
+        <!-- Matn -->
+        <div class="field">
+            <label class="field-label">Matn</label>
+            <textarea name="body" class="field-input"
+                      placeholder="Post matnini yozing..." required></textarea>
+        </div>
+
+        <!-- Rasm -->
+        <div class="field">
+            <label class="field-label">Rasm <span style="color:#4b5563;font-size:0.72rem;text-transform:none;font-weight:500;">(ixtiyoriy)</span></label>
+
+            <!-- Drop zone -->
+            <div class="image-drop-zone" id="drop-zone"
+                 onclick="document.getElementById('image-file-input').click()"
+                 ondragover="handleDragOver(event)"
+                 ondragleave="handleDragLeave(event)"
+                 ondrop="handleDrop(event)">
+                <span class="drop-icon">🖼️</span>
+                <div class="drop-text">Rasm yuklash uchun <strong>bosing</strong> yoki sudrab tashlang</div>
+                <div class="drop-formats">JPG, PNG, WEBP • Maksimal 10MB</div>
+            </div>
+            <input type="file" id="image-file-input" accept="image/*" onchange="handleFileSelect(event)">
+
+            <!-- Hidden input for cropped image -->
+            <input type="hidden" name="image_data" id="image-data-input">
+            <!-- Original file input (agar crop bo'lmasa) -->
+            <input type="file" name="image" id="actual-image-input" style="display:none;" accept="image/*">
+
+            <!-- Preview + editor -->
+            <div class="image-preview-wrap" id="image-preview-wrap">
+                <!-- Toolbar -->
+                <div class="preview-toolbar">
+                    <button type="button" class="toolbar-btn" id="btn-crop" onclick="startCrop()">
+                        <i data-lucide="crop" style="width:13px;height:13px;"></i> Crop
+                    </button>
+                    <button type="button" class="toolbar-btn" id="btn-apply-crop" onclick="applyCrop()" style="display:none;">
+                        <i data-lucide="check" style="width:13px;height:13px;"></i> Tasdiqlash
+                    </button>
+                    <button type="button" class="toolbar-btn" id="btn-cancel-crop" onclick="cancelCrop()" style="display:none;">
+                        <i data-lucide="x" style="width:13px;height:13px;"></i> Bekor
+                    </button>
+                    <span class="toolbar-sep" id="ratio-sep" style="display:none;"></span>
+                    <div class="ratio-btns" id="ratio-btns" style="display:none;">
+                        <button type="button" class="ratio-btn active" onclick="setRatio(NaN, this)">Erkin</button>
+                        <button type="button" class="ratio-btn" onclick="setRatio(1, this)">1:1</button>
+                        <button type="button" class="ratio-btn" onclick="setRatio(16/9, this)">16:9</button>
+                        <button type="button" class="ratio-btn" onclick="setRatio(4/3, this)">4:3</button>
+                    </div>
+                    <button type="button" class="toolbar-btn danger" onclick="removeImage()" style="margin-left:auto;">
+                        <i data-lucide="trash-2" style="width:13px;height:13px;"></i> Olib tashlash
+                    </button>
+                </div>
+
+                <!-- Cropper -->
+                <div id="cropper-container">
+                    <img id="cropper-img" src="" alt="">
+                </div>
+
+                <!-- Simple preview -->
+                <div id="simple-preview">
+                    <img id="preview-img" src="" alt="">
+                </div>
+
+                <!-- Cropped result -->
+                <div id="cropped-result">
+                    <img id="cropped-img" src="" alt="">
+                </div>
+
+                <canvas id="crop-canvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Teglar -->
+        <div class="field">
+            <label class="field-label">Teglar <span style="color:#4b5563;font-size:0.72rem;text-transform:none;font-weight:500;">(ixtiyoriy)</span></label>
+            <input type="text" name="tags" class="field-input"
+                   placeholder="#sport #hayot #texnologiya" autocomplete="off">
+            <div class="tags-hint">Bo'sh joy yoki <span>#</span> bilan ajrating. Masalan: <span>#sport #hayot</span></div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submit-btn">
+            <i data-lucide="send" style="width:17px;height:17px;"></i>
+            Nashr qilish
+        </button>
+    </form>
+</div>
+
+<script>
+lucide.createIcons();
+
+let cropper = null;
+let originalFile = null;
+let croppedDataUrl = null;
+let isCropping = false;
+
+/* ── FILE HANDLING ── */
+function handleFileSelect(event) {
+    const file = event.target.files[0];
+    if (file) loadImageFile(file);
+}
+
+function handleDragOver(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.add('drag-over');
+}
+function handleDragLeave(e) {
+    document.getElementById('drop-zone').classList.remove('drag-over');
+}
+function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('drop-zone').classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) loadImageFile(file);
+}
+
+function loadImageFile(file) {
+    if (file.size > 10 * 1024 * 1024) {
+        alert('Rasm hajmi 10MB dan oshmasin!');
+        return;
+    }
+    originalFile = file;
+    croppedDataUrl = null;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        // Simple preview ko'rsat
+        document.getElementById('preview-img').src = e.target.result;
+        showState('preview');
+
+        // actual file inputga qo'y (crop bo'lmasa)
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        document.getElementById('actual-image-input').files = dt.files;
+    };
+    reader.readAsDataURL(file);
+}
+
+/* ── STATES: preview | crop | cropped ── */
+function showState(state) {
+    document.getElementById('image-preview-wrap').classList.add('show');
+    document.getElementById('drop-zone').style.display = 'none';
+
+    document.getElementById('simple-preview').className = state === 'preview' ? 'show' : '';
+    document.getElementById('cropper-container').className = state === 'crop' ? 'show' : '';
+    document.getElementById('cropped-result').className = state === 'cropped' ? 'show' : '';
+
+    // Toolbar
+    document.getElementById('btn-crop').style.display = state === 'crop' ? 'none' : '';
+    document.getElementById('btn-apply-crop').style.display = state === 'crop' ? '' : 'none';
+    document.getElementById('btn-cancel-crop').style.display = state === 'crop' ? '' : 'none';
+    document.getElementById('ratio-sep').style.display = state === 'crop' ? '' : 'none';
+    document.getElementById('ratio-btns').style.display = state === 'crop' ? '' : 'none';
+}
+
+/* ── CROP ── */
+function startCrop() {
+    isCropping = true;
+    const src = croppedDataUrl || document.getElementById('preview-img').src;
+    document.getElementById('cropper-img').src = src;
+    showState('crop');
+
+    if (cropper) { cropper.destroy(); cropper = null; }
+
+    cropper = new Cropper(document.getElementById('cropper-img'), {
+        viewMode: 1,
+        autoCropArea: 0.85,
+        movable: true,
+        zoomable: true,
+        rotatable: false,
+        scalable: false,
+        aspectRatio: NaN,
+        background: false,
+        guides: true,
+        center: true,
+        highlight: true,
+        dragMode: 'move',
+        cropBoxMovable: true,
+        cropBoxResizable: true,
+    });
+}
+
+function setRatio(ratio, btn) {
+    if (cropper) cropper.setAspectRatio(ratio);
+    document.querySelectorAll('.ratio-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function applyCrop() {
+    if (!cropper) return;
+    const canvas = cropper.getCroppedCanvas({ maxWidth: 1920, maxHeight: 1920, imageSmoothingQuality: 'high' });
+    croppedDataUrl = canvas.toDataURL('image/jpeg', 0.9);
+
+    // Hidden input ga saqla
+    document.getElementById('image-data-input').value = croppedDataUrl;
+    // actual file inputni tozala (crop ishlatilgan)
+    document.getElementById('actual-image-input').value = '';
+
+    document.getElementById('cropped-img').src = croppedDataUrl;
+    cropper.destroy(); cropper = null;
+    isCropping = false;
+    showState('cropped');
+}
+
+function cancelCrop() {
+    if (cropper) { cropper.destroy(); cropper = null; }
+    isCropping = false;
+    showState(croppedDataUrl ? 'cropped' : 'preview');
+    if (croppedDataUrl) document.getElementById('cropped-img').src = croppedDataUrl;
+}
+
+function removeImage() {
+    if (cropper) { cropper.destroy(); cropper = null; }
+    originalFile = null;
+    croppedDataUrl = null;
+    isCropping = false;
+    document.getElementById('image-data-input').value = '';
+    document.getElementById('actual-image-input').value = '';
+    document.getElementById('image-file-input').value = '';
+    document.getElementById('image-preview-wrap').classList.remove('show');
+    document.getElementById('drop-zone').style.display = '';
+}
+
+/* ── FORM SUBMIT ── */
+document.getElementById('post-form').addEventListener('submit', function(e) {
+    // Agar crop ma'lumoti bo'lsa, views.py ga base64 yuboramiz
+    // agar bo'lmasa, oddiy file yuboriladi
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<i data-lucide="loader" style="width:17px;height:17px;"></i> Yuklanmoqda...';
+    lucide.createIcons();
+});
+</script>
+</body>
+</html>

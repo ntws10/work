@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profil — Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --bg:#0b0813;--bg2:#120e22;--bg3:#1a1433;--bg4:#231b3d;
+            --border:#2a1f4e;--text:#f1f5f9;--text2:#94a3b8;--text3:#4b5563;
+            --accent:#a855f7;--accent2:rgba(168,85,247,0.12);--header:#120e22;
+        }
+        *{box-sizing:border-box;margin:0;padding:0;font-family:'Plus Jakarta Sans',sans-serif;}
+        body{background:var(--bg);color:var(--text);min-height:100vh;}
+
+        header{background:var(--header);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;height:58px;}
+        .nav{max-width:900px;margin:0 auto;padding:0 1.5rem;height:100%;display:flex;align-items:center;gap:1rem;}
+        .logo{font-size:1.35rem;font-weight:800;color:#c084fc;display:flex;align-items:center;gap:0.5rem;text-decoration:none;}
+        .nav-right{margin-left:auto;display:flex;align-items:center;gap:0.6rem;}
+        .nav-btn{border-radius:10px;padding:0.45rem 1.1rem;font-size:0.83rem;font-weight:700;
+            text-decoration:none;transition:0.15s;display:flex;align-items:center;gap:0.35rem;border:none;cursor:pointer;font-family:inherit;}
+        .nav-btn.ghost{background:var(--bg2);border:1px solid var(--border);color:var(--text2);}
+        .nav-btn.ghost:hover{color:var(--text);border-color:var(--accent);}
+        .nav-btn.danger{background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#f87171;}
+        .nav-btn.danger:hover{background:rgba(239,68,68,0.22);}
+
+        .page{max-width:900px;margin:0 auto;padding:2rem 1.5rem;}
+
+        .profile-card{background:var(--bg2);border:1px solid var(--border);border-radius:20px;overflow:hidden;margin-bottom:2rem;}
+        .profile-banner{height:110px;background:linear-gradient(135deg,#3b0764,#6b21a8,#a855f7);}
+        .profile-body{padding:0 1.5rem 1.5rem;}
+        .avatar-row{display:flex;align-items:flex-end;justify-content:space-between;margin-top:-44px;margin-bottom:1rem;gap:1rem;}
+        .profile-avatar{width:88px;height:88px;border-radius:50%;
+            background:linear-gradient(135deg,#6b21a8,#a855f7);
+            display:flex;align-items:center;justify-content:center;
+            font-size:2rem;font-weight:800;color:#fff;text-transform:uppercase;
+            overflow:hidden;border:4px solid var(--bg2);flex-shrink:0;}
+        .profile-avatar img{width:100%;height:100%;object-fit:cover;}
+        .profile-username{font-size:1.3rem;font-weight:800;color:var(--text);margin-bottom:0.1rem;}
+        .profile-joined{font-size:0.75rem;color:var(--text3);}
+
+        .profile-bio-display{font-size:0.9rem;color:var(--text2);line-height:1.6;margin:0.6rem 0;word-break:break-word;white-space:pre-wrap;}
+        .profile-bio-empty{font-size:0.85rem;color:var(--text3);margin:0.6rem 0;font-style:italic;}
+
+        .bio-edit-section{margin-top:0.75rem;}
+        .bio-edit-form{display:none;}
+        .bio-edit-form.open{display:block;}
+        .bio-textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:10px;
+            color:var(--text);font-size:0.88rem;line-height:1.6;padding:0.75rem 1rem;
+            resize:none;outline:none;font-family:inherit;transition:0.15s;min-height:80px;}
+        .bio-textarea:focus{border-color:var(--accent);}
+        .bio-chars{font-size:0.72rem;color:var(--text3);text-align:right;margin-top:0.3rem;}
+        .bio-actions{display:flex;gap:0.5rem;margin-top:0.6rem;}
+        .bio-btn{border-radius:8px;padding:0.4rem 1rem;font-size:0.82rem;font-weight:700;
+            border:none;cursor:pointer;font-family:inherit;transition:0.15s;}
+        .bio-btn.save{background:var(--accent);color:#fff;}
+        .bio-btn.save:hover{background:#9333ea;}
+        .bio-btn.cancel{background:var(--bg3);border:1px solid var(--border);color:var(--text2);}
+        .bio-btn.cancel:hover{color:var(--text);}
+        .bio-edit-trigger{font-size:0.78rem;color:var(--accent);cursor:pointer;background:none;border:none;
+            font-family:inherit;font-weight:600;padding:0;transition:0.15s;margin-top:0.3rem;display:inline-flex;align-items:center;gap:0.3rem;}
+        .bio-edit-trigger:hover{color:#c084fc;}
+
+        .profile-stats{display:flex;gap:2rem;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);}
+        .stat-item{text-align:center;}
+        .stat-num{font-size:1.3rem;font-weight:800;color:var(--text);}
+        .stat-label{font-size:0.72rem;color:var(--text3);}
+
+        .avatar-upload-form{margin-top:0.75rem;}
+        .avatar-file-label{display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;
+            font-size:0.78rem;font-weight:600;color:var(--text2);padding:0.4rem 0.9rem;
+            border-radius:8px;border:1px solid var(--border);background:var(--bg3);transition:0.15s;}
+        .avatar-file-label:hover{border-color:var(--accent);color:var(--accent);}
+        .avatar-file-input{display:none;}
+        .avatar-upload-btn{background:var(--accent);color:#fff;border:none;border-radius:8px;
+            padding:0.4rem 0.9rem;font-size:0.78rem;font-weight:700;cursor:pointer;
+            font-family:inherit;transition:0.15s;display:none;}
+        .avatar-upload-btn:hover{background:#9333ea;}
+        .avatar-selected{font-size:0.75rem;color:var(--text3);margin-left:0.4rem;}
+
+        .section-title{font-size:1rem;font-weight:800;color:var(--text);margin-bottom:1rem;}
+        .post-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:1.1rem 1.25rem;margin-bottom:0.75rem;transition:0.15s;}
+        .post-card:hover{border-color:var(--accent);}
+        .post-title{font-size:0.95rem;font-weight:700;color:var(--text);margin-bottom:0.3rem;}
+        .post-meta{font-size:0.75rem;color:var(--text3);display:flex;gap:0.75rem;flex-wrap:wrap;}
+        .post-meta span{display:flex;align-items:center;gap:0.2rem;}
+        .del-link{margin-left:auto;font-size:0.75rem;color:#f87171;text-decoration:none;
+            padding:0.2rem 0.5rem;border-radius:6px;border:1px solid rgba(239,68,68,0.3);
+            background:rgba(239,68,68,0.08);transition:0.15s;}
+        .del-link:hover{background:rgba(239,68,68,0.18);}
+        .empty{color:var(--text3);font-size:0.88rem;text-align:center;padding:2rem 0;}
+
+        .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(20px);
+            background:var(--bg2);border:1px solid var(--border);color:var(--text);
+            padding:0.7rem 1.25rem;border-radius:12px;font-size:0.85rem;font-weight:600;
+            opacity:0;transition:opacity 0.2s,transform 0.2s;z-index:999;pointer-events:none;
+            box-shadow:0 8px 24px rgba(0,0,0,0.4);}
+        .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="nav">
+        <a href="/" class="logo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+                <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+            </svg>
+            Blog
+        </a>
+        <div class="nav-right">
+            <a href="/" class="nav-btn ghost">← Orqaga</a>
+            <a href="/logout/" class="nav-btn danger">Chiqish</a>
+        </div>
+    </div>
+</header>
+
+<div class="page">
+    <div class="profile-card">
+        <div class="profile-banner"></div>
+        <div class="profile-body">
+            <div class="avatar-row">
+                <div class="profile-avatar" id="main-avatar">
+                    {% if user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" alt="" id="avatar-preview">
+                    {% else %}
+                        <span id="avatar-letter">{{ user.username|slice:":1"|upper }}</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="profile-username">@{{ user.username }}</div>
+            <div class="profile-joined">A'zo bo'lgan: {{ user.date_joined|date:"d-M, Y" }}</div>
+
+            <div id="bio-display">
+                {% if user.profile.bio %}
+                    <div class="profile-bio-display" id="bio-text">{{ user.profile.bio }}</div>
+                {% else %}
+                    <div class="profile-bio-empty" id="bio-empty">Bio hali yozilmagan</div>
+                {% endif %}
+                <button class="bio-edit-trigger" onclick="toggleBioEdit(true)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Bio tahrirlash
+                </button>
+            </div>
+
+            <div class="bio-edit-form" id="bio-edit-form">
+                <form method="post" action="/profile/" id="bio-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_bio">
+                    <textarea class="bio-textarea" name="bio" id="bio-textarea" maxlength="200"
+                        placeholder="O'zingiz haqingizda qisqacha yozing...">{{ user.profile.bio }}</textarea>
+                    <div class="bio-chars"><span id="bio-count">{{ user.profile.bio|length }}</span>/200</div>
+                    <div class="bio-actions">
+                        <button type="submit" class="bio-btn save">Saqlash</button>
+                        <button type="button" class="bio-btn cancel" onclick="toggleBioEdit(false)">Bekor qilish</button>
+                    </div>
+                </form>
+            </div>
+
+            <form class="avatar-upload-form" method="post" action="/profile/" enctype="multipart/form-data" id="avatar-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_avatar">
+                <label class="avatar-file-label" for="avatar-input">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Rasm o'zgartirish
+                </label>
+                <input type="file" name="avatar" id="avatar-input" class="avatar-file-input" accept="image/*">
+                <span class="avatar-selected" id="avatar-selected"></span>
+                <button type="submit" class="avatar-upload-btn" id="avatar-upload-btn">Yuklash</button>
+            </form>
+
+            <div class="profile-stats">
+                <div class="stat-item">
+                    <div class="stat-num">{{ posts|length }}</div>
+                    <div class="stat-label">Post</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-num">{{ user.comment_set.count }}</div>
+                    <div class="stat-label">Izoh</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Mening postlarim</div>
+    {% for post in posts %}
+    <div class="post-card">
+        <div class="post-title">{{ post.title }}</div>
+        <div class="post-meta">
+            <span>{{ post.created_at|date:"d-M, Y" }}</span>
+            <span>❤ {{ post.likes.count }}</span>
+            <span>💬 {{ post.comment_set.count }}</span>
+            <a href="{% url 'delete_post' post.id %}" class="del-link"
+               onclick="return confirm('Postni o\'chirasizmi?')">O'chirish</a>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty">Hali post yozmagansiz ✍️</div>
+    {% endfor %}
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function toggleBioEdit(open) {
+    document.getElementById('bio-display').style.display = open ? 'none' : 'block';
+    const form = document.getElementById('bio-edit-form');
+    if (open) form.classList.add('open');
+    else form.classList.remove('open');
+    if (open) document.getElementById('bio-textarea').focus();
+}
+
+const bioTextarea = document.getElementById('bio-textarea');
+const bioCount = document.getElementById('bio-count');
+if (bioTextarea) {
+    bioTextarea.addEventListener('input', function() {
+        bioCount.textContent = this.value.length;
+    });
+}
+
+const avatarInput = document.getElementById('avatar-input');
+const avatarSelected = document.getElementById('avatar-selected');
+const avatarUploadBtn = document.getElementById('avatar-upload-btn');
+if (avatarInput) {
+    avatarInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            avatarSelected.textContent = this.files[0].name;
+            avatarUploadBtn.style.display = 'inline-block';
+            const reader = new FileReader();
+            reader.onload = e => {
+                const el = document.querySelector('#main-avatar img') || document.createElement('img');
+                el.src = e.target.result;
+                el.style.width = '100%';
+                el.style.height = '100%';
+                el.style.objectFit = 'cover';
+                const letter = document.getElementById('avatar-letter');
+                if (letter) letter.style.display = 'none';
+                if (!el.parentNode) document.getElementById('main-avatar').appendChild(el);
+            };
+            reader.readAsDataURL(this.files[0]);
+        }
+    });
+}
+
+const urlParams = new URLSearchParams(window.location.search);
+if (urlParams.get('saved')) showToast('Muvaffaqiyatli saqlandi ✓');
+</script>
+</body>
+</html>

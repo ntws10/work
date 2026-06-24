@@ -1,77 +1,125 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
 from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
-from .models import Post, Comment
+from .models import Post, Comment, Like, Category
+
 
 def home(request):
+    q = request.GET.get('q')
     posts = Post.objects.all().order_by('-created_at')
-    return render(request, 'index.html', {'posts': posts})
 
+    if q:
+        posts = posts.filter(title__icontains=q)
+
+    return render(request, 'index.html', {
+        'posts': posts,
+        'categories': Category.objects.all()
+    })
+
+
+# REGISTER
 def register_view(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
+        username = request.POST['username']
+        password = request.POST['password']
+
         if User.objects.filter(username=username).exists():
-            return render(request, 'auth/register.html', {'error': 'Bu foydalanuvchi nomi band!'})
+            return render(request, 'register.html', {'error': 'Username band'})
+
         User.objects.create_user(username=username, password=password)
         return redirect('login')
-    return render(request, 'auth/register.html')
 
+    return render(request, 'register.html')
+
+
+# LOGIN
 def login_view(request):
     if request.method == 'POST':
-        username = request.POST.get('username')
-        password = request.POST.get('password')
-        user = authenticate(request, username=username, password=password)
-        if user is not None:
+        user = authenticate(
+            username=request.POST['username'],
+            password=request.POST['password']
+        )
+        if user:
             login(request, user)
             return redirect('home')
-        else:
-            return render(request, 'auth/login.html', {'error': 'Xato foydalanuvchi nomi yoki parol!'})
-    return render(request, 'auth/login.html')
+
+        return render(request, 'login.html', {'error': 'Xato login'})
+
+    return render(request, 'login.html')
+
 
 def logout_view(request):
     logout(request)
     return redirect('login')
 
-@login_required(login_url='login')
-def add_post_view(request):
+
+# ADD POST
+@login_required
+def add_post(request):
     if request.method == 'POST':
-        title = request.POST.get('title')
-        body = request.POST.get('body')
-        Post.objects.create(user=request.user, title=title, body=body)
+        Post.objects.create(
+            user=request.user,
+            title=request.POST['title'],
+            body=request.POST['body']
+        )
         return redirect('home')
+
     return render(request, 'addpost.html')
 
-@login_required(login_url='login')
-def add_comment_view(request, post_id):
-    if request.method == 'POST':
-        post = get_object_or_404(Post, id=post_id)
-        body = request.POST.get('body')
-        if body:
-            Comment.objects.create(post=post, user=request.user, body=body)
+
+# LIKE
+@login_required
+def like_post(request, post_id):
+    post = get_object_or_404(Post, id=post_id)
+
+    like, created = Like.objects.get_or_create(user=request.user, post=post)
+
+    if not created:
+        like.delete()
+
     return redirect('home')
 
-@login_required(login_url='login')
-def delete_post_view(request, post_id):
+
+# POST DETAIL + VIEWS
+def post_detail(request, post_id):
     post = get_object_or_404(Post, id=post_id)
-    if post.user == request.user:
-        post.delete()
-    return redirect(request.META.get('HTTP_REFERER', 'home'))
+    post.views += 1
+    post.save()
 
-@login_required(login_url='login')
-def delete_comment_view(request, comment_id):
-    comment = get_object_or_404(Comment, id=comment_id)
-    if comment.user == request.user:
-        comment.delete()
-    return redirect(request.META.get('HTTP_REFERER', 'home'))
+    comments = Comment.objects.filter(post=post)
 
-@login_required(login_url='login')
-def profile_view(request):
-    my_posts = Post.objects.filter(user=request.user).order_by('-created_at')
-    my_comments = Comment.objects.filter(user=request.user).order_by('-created_at')
-    context = {
-        'my_posts': my_posts,
-        'my_comments': my_comments
-    }
-    return render(request, 'profile.html', context)
+    return render(request, 'post_detail.html', {
+        'post': post,
+        'comments': comments
+    })
+
+
+# COMMENT
+@login_required
+def add_comment(request, post_id):
+    if request.method == 'POST':
+        Comment.objects.create(
+            user=request.user,
+            post_id=post_id,
+            body=request.POST['body']
+        )
+    return redirect('post_detail', post_id=post_id)
+
+
+# PROFILE
+@login_required
+def profile(request):
+    posts = Post.objects.filter(user=request.user)
+    return render(request, 'profile.html', {'posts': posts})
+
+
+# DASHBOARD
+@login_required
+def dashboard(request):
+    return render(request, 'dashboard.html', {
+        "users": User.objects.count(),
+        "posts": Post.objects.count(),
+        "comments": Comment.objects.count(),
+        "likes": Like.objects.count(),
+    })
